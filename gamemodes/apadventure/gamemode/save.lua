@@ -53,6 +53,8 @@ function APADV.InitSaveData(saveid)
 			APADV_SAVEDATA._tracker = nil
 		end
 
+		if APADV_SAVEDATA._visited then APADV.SendEntranceInfo() end
+
 	else
 		APADV_ITEMSUSED = {}
 		file.CreateDir(savedir.."ply/")
