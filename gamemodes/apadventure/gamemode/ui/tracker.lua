@@ -199,30 +199,100 @@ end)
 net.Receive("APAdvTrackerExit",function()
 	local group,map,name,tgtgr,tgtmap,tgtentr = netrstring(),netrstring(),netrstring(),netrstring(),netrstring(),netrstring()
 	local trackerdata = APADV.TrackerData
-	trackerdata[group] = trackerdata[group] or {}
-	trackerdata[group][map] = trackerdata[group][map] or {
-		lctn = {},
-		entr = {},
-		exit = {},
-		loccount = {},
-	}
-	trackerdata[group][map].exit[name] = {
-		g = tgtgr,
-		m = tgtmap,
-		e = tgtentr,
-	}
-	trackerdata[tgtgr] = trackerdata[tgtgr] or {}
-	trackerdata[tgtgr][tgtmap] = trackerdata[tgtgr][tgtmap] or {
-		lctn = {},
-		entr = {},
-		exit = {},
-		loccount = {},
-	}
-	trackerdata[tgtgr][tgtmap].entr[tgtentr] = {
-		g = group,
-		m = map,
-		e = name,
-	}
+	local grtbl = trackerdata[group]
+	if !grtbl then
+		grtbl = {}
+		trackerdata[group] = grtbl
+	end
+	local maptbl = grtbl[map]
+	if !maptbl then
+		maptbl = {
+			lctn = {},
+			entr = {},
+			exit = {[name] = {
+				g = tgtgr,
+				m = tgtmap,
+				e = tgtentr,
+			}},
+			loccount = {}
+		}
+		grtbl[map] = maptbl
+	else
+		local exittbl = maptbl.exit[name]
+		if exittbl then
+			exittbl.g = tgtgr
+			exittbl.m = tgtmap
+			exittbl.e = tgtentr
+		else
+			maptbl.exit[name] = {
+				g = tgtgr,
+				m = tgtmap,
+				e = tgtentr,
+			}
+		end
+	end
+
+	local tgtgrtbl = trackerdata[tgtgr]
+	if !tgtgrtbl then
+		tgtgrtbl = {}
+		trackerdata[tgtgr] = tgtgrtbl
+	end
+	local tgtmaptbl = tgtgrtbl[tgtmap]
+	if !tgtmaptbl then
+		tgtmaptbl = {
+			lctn = {},
+			entr = {[tgtentr] = {
+				g = group,
+				m = map,
+				e = name,
+			}},
+			exit = {},
+			loccount = {},
+		}
+		tgtgrtbl[tgtmap] = tgtmaptbl
+	else
+		local entrtbl = tgtmaptbl.entr[tgtentr]
+		if entrtbl then
+			entrtbl.g = group
+			entrtbl.m = map
+			entrtbl.e = name
+		else
+			tgtmaptbl.entr[tgtentr] = {
+				g = group,
+				m = map,
+				e = name,
+			}
+		end
+	end
+end)
+
+net.Receive("ApAdvEntranceUpdate",function()
+	local group,map,name = netrstring(),netrstring(),netrstring()
+	print("received entrance update",group,map,name)
+	local trackerdata = APADV.TrackerData
+	if !trackerdata then return end
+	local grtbl = trackerdata and trackerdata[group]
+	if !grtbl then
+		grtbl = {}
+		trackerdata[group] = grtbl
+	end
+	local maptbl = grtbl[map]
+	if maptbl then
+		local entrtbl = maptbl.entr[name]
+		if entrtbl then
+			entrtbl.v = true
+		else
+			maptbl.entr[name] = { v = true }
+		end
+	else
+		maptbl = {
+			lctn = {},
+			entr = {[name] = {v = true}},
+			exit = {},
+			loccount = {},
+		}
+		trackerdata[group] = maptbl
+	end
 end)
 
 local uimake = vgui.Create
@@ -486,10 +556,11 @@ local function mappanel(window)
 		entrcat:DockPadding(0,0,0,10)
 
 			local function entrpnllayout(self,w,h)
-				local wthrd = (w-35)/3
+				local wthrd = (w-56)/3
 				self.srclbl:SetWidth(wthrd*2)
 				self.tgtlbl:SetWidth(wthrd)
 				self.tgtlbl:SetPos(wthrd*2+30,3)
+				self.travelbtn:SetPos(w-21,5)
 			end
 
 			local function entrsrcclick(self)
@@ -497,6 +568,15 @@ local function mappanel(window)
 				local srcnode = nodelookup[info.g][info.m]
 				srcnode:GetParentNode():SetExpanded(true)
 				tree:SetSelectedItem(srcnode)
+			end
+
+			local function travelclick(self)
+				local parent = self:GetParent()
+				net.Start("ApAdvTravelReq")
+					net.WriteString(window.curgr)
+					net.WriteString(window.curmap)
+					net.WriteString(parent.entrn)
+				net.SendToServer()
 			end
 
 		local exitcat = infolist:Add("#apadventure.tracker.exits")
@@ -592,8 +672,15 @@ local function mappanel(window)
 					entrtgtlbl:SetPos(100,3)
 					entrtgtlbl:SetDark(true)
 					entrtgtlbl:SetText(k)
+					local travelbtn = uimake("DImageButton",entrpnl)
+					travelbtn:SetIcon("icon16/map_go.png")
+					travelbtn:SetSize(16,16)
+					travelbtn:SetEnabled(v.v)
+					travelbtn.DoClick = travelclick
+					entrpnl.entrn = k
 					entrpnl.info = v
 					entrpnl.tgtlbl = entrtgtlbl
+					entrpnl.travelbtn = travelbtn
 					entrpnl.PerformLayout = entrpnllayout
 				end
 			end

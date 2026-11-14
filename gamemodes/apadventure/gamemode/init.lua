@@ -33,6 +33,8 @@ util.AddNetworkString("ApAdvRequirements")
 util.AddNetworkString("ApAdvTickrateNotif")
 util.AddNetworkString("ApAdvRunIDUpdate")
 util.AddNetworkString("ApAdvMapMismatch")
+util.AddNetworkString("ApAdvEntranceUpdate")
+util.AddNetworkString("ApAdvTravelReq")
 
 APADV_LASTMAPTBL = APADV_LASTMAPTBL or {}
 APADV_NEXTMAPTBL = APADV_NEXTMAPTBL or {}
@@ -53,11 +55,38 @@ function GM:PreCleanupMap()
 	APADV.MapItemCounters = {}
 end
 
+local function sendentranceupdate(gr,map,name,ply)
+	net.Start("ApAdvEntranceUpdate")
+		net.WriteString(gr)
+		net.WriteString(map)
+		net.WriteString(name)
+	if IsValid(ply) then
+		net.Send(ply)
+	else
+		net.Broadcast()
+	end
+end
+
+APADV.UpdateEntranceInfo = sendentranceupdate
+
+function APADV.SendEntranceInfo(ply)
+	local visited = APADV_SAVEDATA and APADV_SAVEDATA._visited
+	if !visited then return end
+	for mapn,map in pairs(visited) do
+		for grn,gr in pairs(map) do
+			for k,v in pairs(gr) do
+				if v then sendentranceupdate(grn,mapn,k) end
+			end
+		end
+	end
+end
+
 function APADV.MarkEntrance(map,group,name)
 	APADV_SAVEDATA._visited = APADV_SAVEDATA._visited or {}
 	APADV_SAVEDATA._visited[map] = APADV_SAVEDATA._visited[map] or {}
 	APADV_SAVEDATA._visited[map][group] = APADV_SAVEDATA._visited[map][group] or {}
 	APADV_SAVEDATA._visited[map][group][name] = true
+	sendentranceupdate(map,group,name)
 end
 
 function APADV.DoMapTransition(map,group,entrname)
@@ -104,6 +133,20 @@ function APADV.DoMapTransition(map,group,entrname)
 	file.Write("apadventure/leveltransdata.json",util.TableToJSON(APADV_NEXTMAPTBL))
 	RunConsoleCommand("changelevel",map)
 end
+
+net.Receive("ApAdvTravelReq",function()
+	local visited = APADV_SAVEDATA and APADV_SAVEDATA._visited
+	if !visited then return end
+	local gr,map,name = net.ReadString(),net.ReadString(),net.ReadString()
+	print(gr,map,name)
+	local tbl = visited[map]
+	if !tbl then return end
+	tbl = tbl[gr]
+	if !tbl then return end
+	if tbl[name] then
+		APADV.DoMapTransition(map,gr,name)
+	end
+end)
 
 if file.Exists("apadventure/leveltransdata.json","DATA") then
 	local checknum = game.GetGlobalCounter("ApAdvLevelTrans")

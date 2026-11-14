@@ -103,6 +103,7 @@ function APADV_TRACKER:SendTrackerData(ply)
 		self:SendHintable(v,2,ply)
 	end
 	self:UpdateHintPoints(APADV_SLOT.hintPoints or 0,ply)
+	APADV.SendEntranceInfo(ply)
 	local hints  = APADV_SLOT.Hints
 	if !hints then return end
 	for k,v in ipairs(hints) do
