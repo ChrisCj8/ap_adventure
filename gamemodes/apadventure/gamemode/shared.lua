@@ -41,7 +41,7 @@ end
 function GM:SetupMove(ply,mv,cmd)
 	if BASEGM.SetupMove(self,ply,mv,cmd) then return true end
 
-	if !APADV_BHOP then return end
+	if !APADV_BHOP or !ply.APADV_BHOP then return end
 
 	local held = mv:KeyDown(IN_JUMP)
 

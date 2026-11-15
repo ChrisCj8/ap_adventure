@@ -5,6 +5,18 @@ APADV.DeadPlys = APADV.DeadPlys or {}
 ApAdvPly = ApAdvPly or {}
 
 util.AddNetworkString("apAdv_BHopUpdate")
+util.AddNetworkString("ApAdvPlyBHop")
+
+net.Receive("ApAdvPlyBHop",function(_,ply)
+	local state = net.ReadBool()
+	ply.APADV_BHOP = state or nil
+	for k,v in player.Iterator() do
+		net.Start("ApAdvPlyBHop")
+			net.WritePlayer(ply)
+			net.WriteBool(state)
+		net.Broadcast()
+	end
+end)
 
 local BASEGM = baseclass.Get("gamemode_base")
 local SBOX = baseclass.Get("gamemode_sandbox")
@@ -75,6 +87,21 @@ function GM:PlayerInitialSpawn(ply)
 
 	if APADV_TRACKER.runid then
 		APADV_TRACKER:SendTrackerData(ply)
+	end
+
+	local bhop = tobool(ply:GetInfoNum("apadv_cl_bhop_enable",1))
+	ply.APADV_BHOP = bhop or nil
+	net.Start("ApAdvPlyBHop")
+		net.WritePlayer(ply)
+		net.WriteBool(bhop)
+	net.Broadcast()
+	for k,v in player.Iterator() do
+		if v != ply then
+			net.Start("ApAdvPlyBHop")
+				net.WritePlayer(v)
+				net.WriteBool(tobool(v.APADV_BHOP))
+			net.Send(ply)
+		end
 	end
 
 	if APADV_DESIREDTICK then

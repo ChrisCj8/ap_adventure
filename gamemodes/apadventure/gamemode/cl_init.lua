@@ -6,9 +6,24 @@ include("cl/bind.lua")
 include("cl/deathlink.lua")
 include("ui/mapmismatch.lua")
 
+local clbhopcvar = CreateClientConVar("apadv_cl_bhop_enable",1,true,true,
+	"Whether or not the player will use apAdventures BHop when the item for it has been received.",0,1)
+
 net.Receive("apAdv_BHopUpdate", function()
 	APADV_BHOP = net.ReadBool()
 end)
+
+net.Receive("ApAdvPlyBHop",function()
+	local ply, state = net.ReadPlayer(),net.ReadBool()
+	ply.APADV_BHOP = state or nil
+end)
+
+cvars.AddChangeCallback("apadv_cl_bhop_enable",function(_,_,val)
+	print("bhop cvar changed")
+	net.Start("ApAdvPlyBHop")
+		net.WriteBool(tobool(val))
+	net.SendToServer()
+end,"BhopNotify")
 
 list.Set("DesktopWindows","apAdventureConnect",{
 	icon = "archipelago/ap64.png",

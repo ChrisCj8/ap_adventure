@@ -12,7 +12,6 @@ end
 APADV_PLYSTATS = APADV_PLYSTATS or {}
 
 function PLY:Spawn()
-
 	BaseClass.Spawn(self)
 
 	self.Player:SetSlowWalkSpeed(APADV_PLYSTATS.SlowWalkSpeed or 100)
@@ -22,19 +21,13 @@ function PLY:Spawn()
 end
 
 function PLY:StartMove( move )
-
-	if APADV_BHOP then return end
-
+	if APADV_BHOP and self.Player.APADV_BHOP then return end
 	BaseClass.StartMove(self,move)
-
 end
 
 function PLY:FinishMove( move )
-
-	if APADV_BHOP then return end
-
+	if APADV_BHOP and self.Player.APADV_BHOP then return end
 	BaseClass.FinishMove(self,move)
-
 end
 
 player_manager.RegisterClass("player_apadv",PLY,"player_sandbox")
