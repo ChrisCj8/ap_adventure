@@ -9,6 +9,7 @@ AddCSLuaFile("ui/require.lua")
 AddCSLuaFile("ui/bind.lua")
 AddCSLuaFile("cl/bind.lua")
 AddCSLuaFile("cl/deathlink.lua")
+AddCSLuaFile("cl/mapiconmat.lua")
 AddCSLuaFile("ui/mapmismatch.lua")
 
 for k,v in ipairs(file.Find("gamemodes/apadventure/gamemode/ui/binds/*.lua","GAME")) do
@@ -35,6 +36,7 @@ util.AddNetworkString("ApAdvRunIDUpdate")
 util.AddNetworkString("ApAdvMapMismatch")
 util.AddNetworkString("ApAdvEntranceUpdate")
 util.AddNetworkString("ApAdvTravelReq")
+util.AddNetworkString("ApAdvStartMapInfo")
 
 APADV_LASTMAPTBL = APADV_LASTMAPTBL or {}
 APADV_NEXTMAPTBL = APADV_NEXTMAPTBL or {}

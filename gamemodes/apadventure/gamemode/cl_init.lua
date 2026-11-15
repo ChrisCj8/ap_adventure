@@ -4,6 +4,7 @@ include("shared.lua")
 include("apadventure/gamemode/ui/tracker.lua")
 include("cl/bind.lua")
 include("cl/deathlink.lua")
+include("cl/mapiconmat.lua")
 include("ui/mapmismatch.lua")
 
 local clbhopcvar = CreateClientConVar("apadv_cl_bhop_enable",1,true,true,

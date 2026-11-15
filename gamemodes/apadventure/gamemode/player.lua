@@ -89,6 +89,12 @@ function GM:PlayerInitialSpawn(ply)
 		APADV_TRACKER:SendTrackerData(ply)
 	end
 
+	if APADV_SLOT and APADV_SLOT.slotata then
+		net.Start("ApAdvStartMapInfo")
+			net.WriteString(APADV_SLOT.slotData.startmap or "")
+		net.Send(ply)
+	end
+
 	local bhop = tobool(ply:GetInfoNum("apadv_cl_bhop_enable",1))
 	ply.APADV_BHOP = bhop or nil
 	net.Start("ApAdvPlyBHop")

@@ -452,6 +452,10 @@ local function OnRunID(packet)
 
 		APADV.InitSaveData(saveid)
 
+		net.Start("ApAdvStartMapInfo")
+			net.WriteString(slotdata.startmap or "")
+		net.Broadcast()
+
 		if oldsaveid or !next(APADV_LASTMAPTBL) then
 			local map = game.GetMap()
 			if map == slotdata.startmap then
