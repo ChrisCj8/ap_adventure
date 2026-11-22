@@ -195,7 +195,8 @@ local function ApAdvRegisterItemHandlers()
 
 	local toID = APADV_SLOT.item_name_to_id
 
-	local handle = APADV_ITEMHANDLERS
+	local handle = {}
+	APADV_ITEMHANDLERS = handle
 
 	local slotdata = APADV_SLOT.slotData
 	local unregisterfuncs = {}
@@ -665,8 +666,6 @@ end
 
 function APADV.CreateApSlot(addr,slotn,pw)
 	if !APADV_SLOT or (!APADV_SLOT.Connected and !APADV_SLOT.Reconnecting) then
-
-		APADV_ITEMHANDLERS = {}
 
 		local dl = dlcvar:GetBool()
 		local dlgr = dlgroupcvar:GetString()
