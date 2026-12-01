@@ -67,6 +67,6 @@ apAdventure offers some functions to make interacting with Locations easier:
 
 The most straightforward way to send locations. The `lctn` parameter should be the name of the Location without prefixing the Map or Group Name, as this function will automatically build the full name for you, meaning that your code will still work if the way Location Names are structured is changed in the future.
 
-### ADADV.GetMapLocationStatus( lctn )
+### APADV.MapLocationStatus( lctn )
 
 Gets the current collection status of a location. This will return true if the location has already been collected, false if it hasn't, or nil if the location doesn't exist in this run. Similarly to SendMapLocation, this automatically builds the full name for you, so using this should prevent your code from breaking in the future. If you register any hooks for your scripted locations, you should run this to check if registering the hook is actually needed.
