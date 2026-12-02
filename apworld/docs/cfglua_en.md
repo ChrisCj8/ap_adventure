@@ -55,9 +55,28 @@ This function runs after the config has been loaded and the gamemode has connect
 
 This function runs whenever your config is being unloaded, to either change maps, change to another config or reload your config. It's a good place to clean up any hooks you registered for your config. Note that this function is also run when the player connects to a different slot, so you shouldn't try to interact with the AP Slot in here as you may interact with the new slot.
 
-### The ItemFuncs and MapItemFuncs tables
+### ItemFuncs and MapItemFuncs
 
-You can also add 
+The `ItemFuncs` and `MapItemFuncs` tables can be used to register functions to execute when the player receives certain items. To add a hook to be executed when an item is received, simply add an entry to these tables with a key that matches the name of the item you want to add a function to. `ItemFuncs` takes the full name of an item (i.e. "Pulse Rifle - HL2 Weapons", "Bunnyhop" or "orange_hub - ap_orange - Blue Key"), while `MapItemFuncs` just takes the name of a map item that is part of the current config (so if wanted to add function tracking "orange_hub - ap_orange - Blue Key" to ap_orange, I would simply use "Blue Key" instead of the full name). I wouldn't recommend using `ItemFuncs` unless you absolutely need to, as doing so may cause your configs to break in the future if I ever end up changing how items are named. `MapItemFuncs` will automatically build the complete item name for you, so it'll make your configs more future-proof.
+
+```
+MapItemFuncs = {
+	["Green Key"] = function(ilist)
+		print("Green Key Amount",#ilist)
+	end
+},
+ItemFuncs = {
+	["Bunnyhop"] = function(ilist)
+		local have = ilist[1] != nil
+		print("Do we have the bhop item?",have)
+		if have return true end
+	end
+}
+```
+
+Item functions will be executed once when your config is loaded (after `PostCfgLoad` if you are connected when the config is loaded, otherwise it'll wait until you're connected, so the first execution is not guaranteed to be on the same tick your config is loaded), when you receive another copy of that item and whenever you (re)connect to your slot. Note that they will run regardless of whether or not you have actually received a copy of that item yet. You can return `true` from an item function to unregister it, preventing it from being executed again until your config is reloaded.
+
+If both `ItemFuncs` and `MapItemFuncs` contain an entries trying to hook the same item name only the function in `MapItemFuncs` will be used.
 
 ## Functions
 
