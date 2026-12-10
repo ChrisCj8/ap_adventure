@@ -6,6 +6,7 @@ include("cl/bind.lua")
 include("cl/deathlink.lua")
 include("cl/mapiconmat.lua")
 include("ui/mapmismatch.lua")
+include("ui/inventory.lua")
 
 local clbhopcvar = CreateClientConVar("apadv_cl_bhop_enable",1,true,true,
 	"Whether or not the player will use apAdventures BHop when the item for it has been received.",0,1)

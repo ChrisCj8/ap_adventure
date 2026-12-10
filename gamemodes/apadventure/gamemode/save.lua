@@ -13,12 +13,25 @@ local ToJSON = util.TableToJSON
 local fileR = file.Read
 local fileW = file.Write
 
-local function applysave(ply,sav)
+local function applysave(ply,sav,late)
 	ply:SetHealth(max(ply:GetMaxHealth()/3,sav.health))
 	ply:SetArmor(max(ply:Armor(),sav.armor))
 
 	for k,v in pairs(sav.ammo) do
 		ply:SetAmmo(max(v,ply:GetAmmoCount(k)),k)
+	end
+
+	local equip = sav.wepequip
+	ply.ApAdvWepEquip = equip
+	APADV.UpdateEquipInfo(ply)
+
+	if !late then return end
+	for k,v in pairs(equip) do
+		if v then
+			ply:Give(k)
+		else
+			ply:StripWeapon(k)
+		end
 	end
 end
 
@@ -42,7 +55,7 @@ function APADV.InitSaveData(saveid)
 			APADV_PLYSAVE[croppedname] = plydata
 			local awaiting = awaitingdata[croppedname]
 			if awaiting then
-				applysave(awaiting,plydata)
+				applysave(awaiting,plydata,true)
 			end
 		end
 
@@ -81,6 +94,11 @@ local function StorePlyData(ply)
 		ammotbl[ammotypes[ik]] = iv
 	end
 
+	local plyequip = ply.ApAdvWepEquip
+	if plyequip and next(plyequip) then
+		plytbl.wepequip = plyequip
+	end
+
 end
 
 function APADV.StoreSaveData()
@@ -115,11 +133,13 @@ hook.Add("PlayerDisconnected","apAdvStoreSaveData",function(ply)
 	StorePlyData(ply)
 end)
 
-hook.Add("PlayerSpawn","apAdvApplyPlySave", function(ply)
+hook.Add("PlayerLoadout","apAdvApplyPlySave", function(ply)
 	local sid = ply.APADV_STEAMID64
 	local plysav = APADV_PLYSAVE[sid]
 	if plysav then
-		timer.Simple(0,function() applysave(ply,plysav) end)
+		--timer.Simple(0,function()
+			applysave(ply,plysav)
+		--end)
 	elseif !saveinit then
 		awaitingdata[sid] = ply
 	end

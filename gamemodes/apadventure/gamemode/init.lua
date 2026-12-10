@@ -11,6 +11,7 @@ AddCSLuaFile("cl/bind.lua")
 AddCSLuaFile("cl/deathlink.lua")
 AddCSLuaFile("cl/mapiconmat.lua")
 AddCSLuaFile("ui/mapmismatch.lua")
+AddCSLuaFile("ui/inventory.lua")
 
 for k,v in ipairs(file.Find("gamemodes/apadventure/gamemode/ui/binds/*.lua","GAME")) do
 	AddCSLuaFile("gamemodes/apadventure/gamemode/ui/binds/"..v)
@@ -20,6 +21,41 @@ for k,v in ipairs(file.Find("gamemodes/apadventure/gamemode/ui/bindpresets/*.lua
 	AddCSLuaFile("gamemodes/apadventure/gamemode/ui/bindpresets/"..v)
 end
 
+local baseweps, baseunequip = {}, {}
+local freewepcnt, defunequipcnt = 0, 0
+for k,v in ipairs(file.Find("gamemodes/apadventure/gamemode/baseitm/*.lua","GAME")) do
+	local path = "baseitm/"..v
+	local tbl = include(path)
+	if tbl then
+		if tbl.Type == "Weapon" then
+			local class = tbl.Class
+			if class then
+				if tbl.FreeItem then
+					freewepcnt = freewepcnt + 1
+					baseweps[freewepcnt] = class
+				end
+				if tbl.DefaultUnEquip then
+					defunequipcnt = defunequipcnt + 1
+					baseunequip[defunequipcnt] = class
+				end
+			end
+		end
+		AddCSLuaFile(path)
+	end
+end
+
+function APADV.GetBaseWepTbl()
+	local new = {}
+	for k,v in ipairs(baseweps) do new[v] = true end
+	return new
+end
+
+function APADV.GetBaseUnequipTbl()
+	local new = {}
+	for k,v in ipairs(baseunequip) do new[v] = true end
+	return new
+end
+
 include("player.lua")
 include("shared.lua")
 include("cfgload.lua")
@@ -27,6 +63,7 @@ include("save.lua")
 include("wephandler.lua")
 include("ap.lua")
 include("tracker.lua")
+include("inventory.lua")
 
 util.AddNetworkString("apAdvConnectionInfo")
 util.AddNetworkString("ApAdvConnectionState")
@@ -37,6 +74,11 @@ util.AddNetworkString("ApAdvMapMismatch")
 util.AddNetworkString("ApAdvEntranceUpdate")
 util.AddNetworkString("ApAdvTravelReq")
 util.AddNetworkString("ApAdvStartMapInfo")
+util.AddNetworkString("ApAdvSetWepEquip")
+util.AddNetworkString("ApAdvInventoryInit")
+util.AddNetworkString("ApAdvInventoryItemInfo")
+util.AddNetworkString("ApAdvInventoryMapItemInfo")
+util.AddNetworkString("ApAdvItemCount")
 
 APADV_LASTMAPTBL = APADV_LASTMAPTBL or {}
 APADV_NEXTMAPTBL = APADV_NEXTMAPTBL or {}

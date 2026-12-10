@@ -134,10 +134,12 @@ function APADV_TRACKER:Build()
 	local slotlocs = slot.Locations
 	local slotconn = slotdata.connections
 	local locnametoid = APADV_DATAPACK_LOCAL.location_name_to_id
+	local inametoid = APADV_DATAPACK_LOCAL.item_name_to_id
 
 	local grouptbls = {}
 	local regs = {}
 	local mapitms, mapitmcnt = {}, 0
+	local mapitmsgr = {}
 	local entrs = {}
 	local locnametomap = {}
 
@@ -285,10 +287,19 @@ function APADV_TRACKER:Build()
 		local items = clcfg.item
 		if items and next(items) then
 			local pre = groupn.." - "..mapn.." - "
-			for k,v in pairs(items) do
-				mapitmcnt = mapitmcnt + 1
-				mapitms[mapitmcnt] = pre..k
+			local gritms = mapitmsgr[groupn]
+			if !gritms then
+				gritms = {}
+				mapitmsgr[groupn] = gritms
 			end
+			local curmapitms = {}
+			for k,v in pairs(items) do
+				local name = pre..k
+				curmapitms[k] = inametoid[name]
+				mapitmcnt = mapitmcnt + 1
+				mapitms[mapitmcnt] = name
+			end
+			if next(curmapitms) then gritms[mapn] = curmapitms end
 		end
 
 		return {
@@ -339,6 +350,7 @@ function APADV_TRACKER:Build()
 	}
 
 	self.mapitems = mapitms
+	self.mapitemsgr = next(mapitmsgr) and mapitmsgr
 
 	self.locnametomap = locnametomap
 	self.runid = APADV_SAVEID
@@ -825,7 +837,8 @@ function APADV_TRACKER:SaveToFile(path)
 		query = self.query,
 		ammo = self.ammomerge,
 		locnametomap = self.locnametomap,
-		mapitms = self.mapitems
+		mapitms = self.mapitems,
+		mapitmsgr = self.mapitemsgr
 	})
 end
 
@@ -837,6 +850,7 @@ function APADV_TRACKER:LoadFromTable(data)
 	self.ammomerge = data.ammo
 	self.runid = APADV_SAVEID
 	self.mapitems = data.mapitms
+	self.mapitemsgr = data.mapitmsgr
 end
 
 local function broadcastorsend(ply)

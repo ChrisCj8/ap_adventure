@@ -6,6 +6,8 @@ APADV_CFGITEMHANDLERS = APADV_CFGITEMHANDLERS or {}
 local dlcvar = GetConVar("apadv_deathlink")
 local dlgroupcvar = GetConVar("apadv_deathlink_group")
 
+local substr = string.sub
+
 if dlcvar:GetBool() then
 	include("apadventure/gamemode/deathlink.lua")
 	AddCSLuaFile("apadventure/gamemode/cl/deathlink.lua")
@@ -55,6 +57,8 @@ local function ApAdvItemHandler(slot,id,itemlist)
 			APADV_CFGITEMHANDLERS[id] = nil
 		end
 	end
+
+	APADV.UpdateItemCount(id,#itemlist)
 
 	timer.Start("APAdvTrackerQuery")
 end
@@ -198,6 +202,9 @@ local function ApAdvRegisterItemHandlers()
 	local handle = {}
 	APADV_ITEMHANDLERS = handle
 
+	APADV_WEPS = APADV.GetBaseWepTbl()
+	APADV_DEFAULTWEPUNEQUIP = APADV.GetBaseUnequipTbl()
+
 	local slotdata = APADV_SLOT.slotData
 	local unregisterfuncs = {}
 	local unregisteramt = 0
@@ -211,15 +218,23 @@ local function ApAdvRegisterItemHandlers()
 	local id2capab = {}
 	local itms, itmcnt = {},0
 
-	local function RegisterItem(setpath,name,setdata)
-		local itemtbl = include(setpath.."/"..name)
+	local allitems = {}
+	APADV.LoadedItemInfo = allitems
+
+	local function RegisterItem(setpath,name,setdata,setname)
+		-- this fucking sucks, i should make the generator just provide all itemsets
+		-- that should be loaded in the future so we don't have to do this
+		local itemtbl = include(setpath.."/"..name..".lua")
 		local itemname = itemtbl.Name.." - "..setdata.Name
 		local itemid = toID[itemname]
 		itmcnt = itmcnt + 1
 		itms[itmcnt] = itemid
 		if itemid then
 			local itype = itemtbl.Type
+			itemtbl.itemID = itemid
+			allitems[setname][name] = itemtbl
 			local handler = itemtbl.Handle
+			
 			if !isfunction(handler) then handler = nil end
 			if itype == "OneUse" then
 				local redeemcheck = itemtbl.RedeemCheck
@@ -384,15 +399,18 @@ local function ApAdvRegisterItemHandlers()
 	local unloadcnt = 0
 
 	for k,v in ipairs(slotdata.itemsets) do
+		allitems[v] = {}
 		local setpath = "apadventure/itemsets/"..v
-		local setdata = include(setpath..".lua")
+		local setlua = setpath..".lua"
+		AddCSLuaFile(setlua)
+		local setdata = include(setlua)
 		local setfiles = file.Find(setpath.."/*.lua","LUA")
 		local setbl
 		if isfunction(setdata.OnLoad) then ProtectedCall(setdata.OnLoad,setdata) end
 		if blacklist[v] then setbl = tolookup(blacklist[v]) end
 		for ik,iv in ipairs(setfiles) do
 			if !setbl or !setbl[iv] then
-				RegisterItem(setpath,iv,setdata)
+				RegisterItem(setpath,substr(iv,0,-5),setdata,v)
 			end
 		end
 		if isfunction(setdata.OnUnload) then
@@ -402,10 +420,14 @@ local function ApAdvRegisterItemHandlers()
 	end
 
 	for k,v in pairs(slotdata.items_to_load) do
+		if !allitems[k] then allitems[k] = {} end
 		local setpath = "apadventure/itemsets/"..k
-		local setdata = include(setpath..".lua")
+		local setlua = setpath..".lua"
+		AddCSLuaFile(setlua)
+		local setdata = include(setlua)
+
 		for ik,iv in ipairs(v) do
-			RegisterItem(setpath,iv..".lua",setdata)
+			RegisterItem(setpath,iv,setdata,k)
 		end
 	end
 
@@ -437,6 +459,9 @@ local function OnRunID(packet)
 	end
 	local runid = packet.value
 	local saveid = runid.."_"..APADV_SLOT.team.."_"..APADV_SLOT.Nr
+
+	ApAdvRegisterItemHandlers()
+	
 	if APADV_SAVEID != saveid then
 
 		APADV.StoreSaveData()
@@ -534,14 +559,14 @@ local function OnRunID(packet)
 		APADV_CFGLUA.OnFullConnect = nil
 	end
 
-	ApAdvRegisterItemHandlers()
-
 	if APADV_TRACKER.runid == saveid then
 		APADV_TRACKER:SendTrackerData()
 		APADV_TRACKER:Query()
 	else
 		APADV_TRACKER:Build()
 	end
+
+	APADV.SendItemInfo()
 
 	APADV_FULLCONNECT = true
 end

@@ -994,6 +994,9 @@ local function opentracker(window)
 	local hntpnl = hintpanel(window)
 	local hnttab = tabs:AddSheet("#apadventure.tracker.tab.hint",hntpnl,"icon16/information.png")
 
+	local itmpnl = APADV.MakeInventoryPnl()
+	local itmtab = tabs:AddSheet("#apadventure.tracker.tab.itm",itmpnl,"icon16/box.png")
+
 	window:SetSizable(true)
 end
 

@@ -89,6 +89,7 @@ function GM:PlayerInitialSpawn(ply)
 		APADV_TRACKER:SendTrackerData(ply)
 	end
 
+	APADV.SendItemInfo(ply)
 	if APADV_SLOT and APADV_SLOT.slotata then
 		net.Start("ApAdvStartMapInfo")
 			net.WriteString(APADV_SLOT.slotData.startmap or "")
@@ -175,12 +176,25 @@ end
 
 function GM:PlayerLoadout(ply)
 	if !APADV_WEPS then return true end
+	local plyequip = ply.ApAdvWepEquip
 
-		for k,v in pairs(APADV_WEPS) do
-			if v then
+	local granted = {}
+	for k,v in pairs(APADV_WEPS) do
+		if v then
+			local give = !APADV_DEFAULTWEPUNEQUIP[k]
+			print("give:",give)
+			if plyequip != nil and plyequip[k] != nil then give = plyequip[k] end
+			if give then
 				ply:Give(k)
+				granted[k] = true
 			end
 		end
+	end
+
+	for k,v in ipairs(ply:GetWeapons()) do
+		local class = v:GetClass()
+		if !granted[class] then ply:StripWeapon(class) end
+	end
 
 	return true
 end
