@@ -7,6 +7,7 @@ ITEM.FillWeight = 5
 ITEM.MinAmt = 0
 ITEM.Trap = true
 ITEM.RedeemCheck = true
+ITEM.Icon = "models/Roller.mdl"
 
 local random = math.random
 local traceenthull = util.TraceEntityHull
