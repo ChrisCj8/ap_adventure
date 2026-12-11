@@ -12,16 +12,26 @@ local function CfgLuaValid(self)
 	return self == APADV_CFGLUA
 end
 
+local oldgroup
+
 function APADV.LoadCfg(group)
+	local cfgchange
 	if group then
 		APADV_MAPGROUP = group
 	else
 		group = APADV_MAPGROUP
+		cfgchange = true
 	end
 	assert(group,"Cfg Loader was not passed a Group Name and could not find a previously used Map Group")
 	if isfunction(APADV_CFGLUA.CfgUnload) then
 		ProtectedCall(APADV_CFGLUA.CfgUnload,APADV_CFGLUA)
 	end
+
+	if cfgchange and oldgroup then
+		APADV.SaveMapSav(oldgroup)
+		APADV_CFGSAV, APADV_GRSAV = nil
+	end
+
 	APADV.DeadPlys = {}
 	game.CleanUpMap()
 	local map = game.GetMap()
@@ -236,6 +246,14 @@ function APADV.LoadCfg(group)
 		ProtectedCall(APADV_CFGLUA.PostCfgLoad,APADV_CFGLUA)
 	end
 
+	if !APADV_CFGSAV or !APADV_GRSAV then
+		if APADV_SLOT.FullData then
+			APADV.LoadMapSav()
+		else
+			APADV.SaveUnloaded = true
+		end
+	end
+
 	if isfunction(APADV_CFGLUA.OnFullConnect) then
 		if APADV_SLOT.FullData then
 			ProtectedCall(APADV_CFGLUA.OnFullConnect,APADV_CFGLUA)
@@ -248,6 +266,8 @@ function APADV.LoadCfg(group)
 	else
 		APADV.DelayedMapItemRegister = true
 	end
+
+	oldgroup = group
 
 end
 

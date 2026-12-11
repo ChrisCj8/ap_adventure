@@ -469,6 +469,8 @@ local function OnRunID(packet)
 		local oldsaveid = APADV_SAVEID
 		APADV_SAVEID = saveid
 
+		APADV_CFGSAV, APADV_GRSAV = nil
+
 		local slotdata = APADV_SLOT.slotData
 		local room = APADV_SLOT.Room
 
@@ -552,6 +554,11 @@ local function OnRunID(packet)
 			net.WriteString(saveid)
 			net.WriteString(APADV_SLOT.slotName)
 		net.Broadcast()
+	end
+
+	if APADV.SaveUnloaded then
+		APADV.SaveUnloaded = nil
+		APADV.LoadMapSav()
 	end
 
 	if isfunction(APADV_CFGLUA.OnFullConnect) then

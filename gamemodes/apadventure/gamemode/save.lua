@@ -71,6 +71,7 @@ function APADV.InitSaveData(saveid)
 	else
 		APADV_ITEMSUSED = {}
 		file.CreateDir(savedir.."ply/")
+		file.CreateDir(savedir.."cfg/")
 		file.Write(savedir.."name.txt",APADV_SLOT.slotName)
 	end
 	saveinit = true
@@ -101,6 +102,41 @@ local function StorePlyData(ply)
 
 end
 
+function APADV.LoadMapSav()
+	local savedir = "apadventure/sav/"..APADV_SAVEID.."/"
+	local grpath = savedir.."/cfg/"..APADV_MAPGROUP
+	local mappath = grpath.."/"..APADV_MAP..".json"
+	local grjson, mapjson = fileR(grpath..".json","DATA"), fileR(mappath,"DATA")
+	APADV_CFGSAV = mapjson and FromJSON(mapjson) or {}
+	APADV_GRSAV = grjson and FromJSON(grjson) or {}
+end
+
+function APADV.SaveMapSav(group)
+	if !group then group = APADV_MAPGROUP end
+	local savedir = "apadventure/sav/"..APADV_SAVEID.."/"
+	if group and APADV_MAP then
+		local grpath = savedir.."/cfg/"..group
+
+		if istable(APADV_GRSAV) then
+			if next(APADV_GRSAV) then
+				file.Write(grpath..".json",ToJSON(APADV_GRSAV))
+			elseif file.Exists(grpath..".json","DATA") then
+				file.Delete(grpath..".json")
+			end
+		end
+
+		if istable(APADV_CFGSAV) then
+			local mappath = grpath.."/"..APADV_MAP..".json"
+			if next(APADV_CFGSAV) then
+				if !file.IsDir(grpath,"DATA") then file.CreateDir(grpath) end
+				file.Write(mappath,ToJSON(APADV_CFGSAV))
+			elseif file.Exists(mappath,"DATA") then
+				file.Delete(mappath)
+			end
+		end
+	end
+end
+
 function APADV.StoreSaveData()
 	if !APADV_SAVEID then return end
 	local savedir = "apadventure/sav/"..APADV_SAVEID.."/"
@@ -114,6 +150,8 @@ function APADV.StoreSaveData()
 	for k,v in player.Iterator() do
 		StorePlyData(v)
 	end
+
+	APADV.SaveMapSav()
 
 	local plydir = savedir.."ply/"
 	for k,v in pairs(APADV_PLYSAVE) do
