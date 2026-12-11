@@ -15,6 +15,18 @@ return {
 				entsbyname("hallfire_1_trap_1_ignition_button_1")[1]:Fire("Open")
 			end)
 		end
+	end,
+	OnFullConnect = function(self)
+		local lvr = entsbyname("tram_button")[1]
+		if !lvr then return end
+		if APADV_CFGSAV.fenceoff then
+			lvr:Fire("Use")
+		else
+			hook.Add("AcceptInput","APADV_FenceLeverHook",function(ent,input,activator,caller) 
+				if ent != lvr or input != "Use" then return end
+				APADV_CFGSAV.fenceoff = true
+			end)
+		end
 	end
 }
 
