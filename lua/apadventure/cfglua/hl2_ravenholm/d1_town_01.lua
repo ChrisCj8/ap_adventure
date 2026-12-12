@@ -25,8 +25,12 @@ return {
 			hook.Add("AcceptInput","APADV_FenceLeverHook",function(ent,input,activator,caller) 
 				if ent != lvr or input != "Use" then return end
 				APADV_CFGSAV.fenceoff = true
+				hook.Remove("AcceptInput","APADV_FenceLeverHook")
 			end)
 		end
+	end,
+	CfgUnload = function(self)
+		hook.Remove("AcceptInput","APADV_FenceLeverHook")
 	end
 }
 
