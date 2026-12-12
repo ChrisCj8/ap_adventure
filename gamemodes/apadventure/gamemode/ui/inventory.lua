@@ -60,7 +60,6 @@ local rbool = net.ReadBool
 
 net.Receive("ApAdvInventoryInit",function()
 	local bhop = ruint(2)
-	if IsValid(APADV.InventoryPnl) then APADV.InventoryPnl:Close() end
 	iteminfo, itmlookup, wepinfo = basetbls(bhop)
 	APADV.InventoryItemInfo = iteminfo
 	APADV.ItemLookup = itmlookup
