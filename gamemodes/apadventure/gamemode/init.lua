@@ -277,7 +277,7 @@ updatesayperms()
 
 cvars.AddChangeCallback("apadv_apsay_perms",updatesayperms)
 
-function apsay(txt)
+local function apsay(txt)
 	if !APADV_SLOT or !APADV_SLOT.Connected then return end
 	APADV_SLOT:SendChatMessage(txt)
 end
