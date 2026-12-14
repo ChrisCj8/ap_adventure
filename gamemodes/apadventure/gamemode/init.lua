@@ -1,5 +1,6 @@
 APADV = APADV or {}
 APADV.MapItemCounters = {}
+APADV.MapLocTrackers = {}
 
 AddCSLuaFile("cl_init.lua")
 AddCSLuaFile("shared.lua")
@@ -56,6 +57,7 @@ function APADV.GetBaseUnequipTbl()
 	return new
 end
 
+include("misc.lua")
 include("player.lua")
 include("shared.lua")
 include("cfgload.lua")
@@ -85,6 +87,7 @@ APADV_NEXTMAPTBL = APADV_NEXTMAPTBL or {}
 APADV_ENTRANCES = APADV_ENTRANCES or {}
 APADV_EXITENTS = APADV_EXITENTS or {}
 APADV_MAPITEMCOUNTERS = APADV_MAPITEMCOUNTERS or {}
+APADV_MAPLOCTRACKERS = APADV_MAPLOCTRACKERS or {}
 
 RunConsoleCommand("gmod_maxammo",0)
 RunConsoleCommand("ai_disabled",0)
@@ -97,6 +100,7 @@ local substr = string.sub
 
 function GM:PreCleanupMap()
 	APADV.MapItemCounters = {}
+	APADV.MapLocTrackers = {}
 end
 
 local function sendentranceupdate(gr,map,name,ply)

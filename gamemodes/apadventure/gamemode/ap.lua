@@ -65,6 +65,8 @@ end
 
 APADV_LOCENTS = APADV_LOCENTS or {}
 
+local firefromstring = APADV.FireFromString
+
 local function ApAdvLocationHandler(slot,id,state)
 	local locn = APADV_DATAPACK_LOCAL.location_id_to_name[id]
 	if !locn then
@@ -85,6 +87,10 @@ local function ApAdvLocationHandler(slot,id,state)
 			end
 		end
 		APADV_TRACKER:UpdateLocationByName(locn,0)
+		local io = APADV_MAPLOCTRACKERS[id]
+		if io then
+			for k,v in ipairs(io) do firefromstring(v) end
+		end
 	end
 end
 
@@ -435,6 +441,7 @@ local function ApAdvRegisterItemHandlers()
 
 	if APADV.DelayedMapItemRegister then
 		APADV.RegisterMapItems()
+		APADV.RegisterMapLocationTrackers()
 		APADV.DelayedMapItemRegister = nil
 	end
 

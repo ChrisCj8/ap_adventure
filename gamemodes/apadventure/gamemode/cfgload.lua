@@ -263,6 +263,7 @@ function APADV.LoadCfg(group)
 
 	if APADV_SLOT.FullData then
 		APADV.RegisterMapItems()
+		APADV.RegisterMapLocationTrackers()
 	else
 		APADV.DelayedMapItemRegister = true
 	end
