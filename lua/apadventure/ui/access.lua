@@ -21,15 +21,18 @@ return function(parent,targetheight)
 		nodetypes[name] = include("apadventure/ui/accessnodes/"..v)
 	end
 
-	local accesstree = vgui.Create("DTree",container)
-	accesstree:SetPos(5,55)
+	local divider = vgui.Create("DHorizontalDivider",container)
+	divider:SetPos(5,55)
+	divider:SetLeftWidth(150)
+	divider:SetDividerWidth(5)
+
+	local accesstree = vgui.Create("DTree")
+	divider:SetLeft(accesstree)
 
 	local nodeselect = vgui.Create("DComboBox",container)
 	nodeselect:SetPos(5,25)
 
-	for k,v in pairs(nodetypes) do
-		nodeselect:AddChoice(k,k)
-	end
+	for k,v in pairs(nodetypes) do nodeselect:AddChoice(k,k) end
 
 	local addnodes
 
@@ -113,11 +116,11 @@ return function(parent,targetheight)
 		end
 	end
 
-	local nodepnl = vgui.Create("DScrollPanel",container)
+	local nodepnl = vgui.Create("DScrollPanel")
 	local nodepnlcanvas = nodepnl:GetCanvas()
 	local nodepnloldlayout = nodepnlcanvas.PerformLayout
 	nodepnlcanvas.OldLayout = nodepnloldlayout
-	nodepnl:SetPos(210,55)
+	divider:SetRight(nodepnl)
 
 	function accesstree:OnNodeSelected(node)
 		nodepnlcanvas.PerformLayout = nodepnloldlayout
@@ -165,8 +168,6 @@ return function(parent,targetheight)
 		delbtn:DoClick()
 	end
 
-
-
 	local oldlayout = container.PerformLayout
 	function container:PerformLayout(w,h)
 		if self:GetExpanded() then h = self.TargetHeight end
@@ -180,20 +181,7 @@ return function(parent,targetheight)
 		copybtn:SetPos(w-42,29)
 		pastebtn:SetPos(w-22,29)
 
-		local treewidth = 200
-		local nodepnlwidth = w-210
-		local nodepnlx = 210
-
-		if nodepnlwidth < treewidth then
-			treewidth = (w-10)/2
-			nodepnlx = treewidth + 10
-			nodepnlwidth = w - nodepnlx
-		end
-
-		accesstree:SetSize(treewidth,h-60)
-
-		nodepnl:SetSize(nodepnlwidth,h-60)
-		nodepnl:SetPos(nodepnlx,55)
+		divider:SetSize(w-10,h-60)
 	end
 
 	function container:LoadTbl(tbl,key)
