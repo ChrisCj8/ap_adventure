@@ -103,7 +103,7 @@ local lastDL = CurTime()
 local disablesend
 
 local function SendDL(msg,plyname)
-	DLmsg(msg)
+	DLmsg(msg,plyname)
 	APADV_SLOT:SendDeathLink(msg,plyname)
 	lastDL = CurTime()
 end
