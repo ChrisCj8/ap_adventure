@@ -102,11 +102,22 @@ end
 local lastDL = CurTime()
 local disablesend
 
-local function SendDL(msg,plyname)
+local function killallplys()
+	disablesend = true
+	for k,v in player.Iterator() do
+		if v:GetObserverMode() == OBS_MODE_NONE then v:Kill() end
+	end
+	disablesend = false
+end
+
+local function SendDL(msg,plyname,killplys)
 	DLmsg(msg,plyname)
+	if killplys then killallplys() end
 	APADV_SLOT:SendDeathLink(msg,plyname)
 	lastDL = CurTime()
 end
+
+APADV.SendDeathLink = SendDL
 
 function APADV.DLDeathHandler(ply,attckr,dmg)
 	if disablesend or CurTime() - lastDL < 1 then return end
@@ -171,13 +182,7 @@ end
 function APADV.DLPacketHandler(packet)
 	local data = packet.data
 	if !data or CurTime() - lastDL < 1 then return end
-	disablesend = true
-	for k,v in player.Iterator() do
-		if v:GetObserverMode() == OBS_MODE_NONE then
-			v:Kill()
-		end
-	end
-	disablesend = false
+	killallplys()
 	DLmsg(data.cause,data.source)
 	lastDL = CurTime()
 end
