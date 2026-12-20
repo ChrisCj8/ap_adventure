@@ -27,5 +27,10 @@
 	input SendChat(string) : "Send a chat message to the Archipelago server."
 	input UseExit(string) : "Send players to the entrance connected to the exit of this name if it exists and was connected during generation."
 	input UseExitOrGoHome(string) : "Like UseExit, but sends players back to the start point of their run if the exit named wasn't connected to something or doesn't exist."
-	//input SendDeathLink(string) : "Send a DeathLink signal"
+	input SendDeathLink(string) : "Send a DeathLink signal. You should use the parameter override to set a custom message to send with the DeathLink. "+
+		"You can use these tags to include some information about how the event was triggered: \n\n"+
+		"#Ply# and #ply# will be replaced with the name of the activator if they are a player. If the activator is not a "+
+		"player, the tag will be replaced with 'Someone' or 'someone' instead depending on the tags capitalization.\n\n"+
+		"#slot# will be replaced with the name of the Archipelago slot."
+	input SendDeathLinkAndKillAll(string) : "Like SendDeathLink, but also kills all local players."
 ]
