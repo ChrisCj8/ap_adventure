@@ -199,13 +199,14 @@ function GM:PlayerLoadout(ply)
 	return true
 end
 
+local justchanged
 function GM:PlayerAmmoChanged(ply,ammoID,old,new)
-	if !APADV_AMMOMERGE then return end
+	if justchanged or !APADV_AMMOMERGE then return end
 	ammodata = APADV_AMMOMERGE[ammoID]
 	if ammodata then
-		for k,v in ipairs(ammodata) do
-			ply:SetAmmo(new,v)
-		end
+		justchanged = true
+		for k,v in ipairs(ammodata) do ply:SetAmmo(new,v) end
+		justchanged = false
 	end
 end
 
